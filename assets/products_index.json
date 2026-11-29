@@ -5122,53 +5122,101 @@
     "mainContent": "",
     "textures": [
       {
-        "name": "30",
+        "name": "10, 30",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_SdS6dBBnNR1946995784.jpg"
+      },
+      {
+        "name": "12, 32",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_HJTCnrCpvJ196381350.jpg"
+      },
+      {
+        "name": "14, 34",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_hGSVoW7OzQ122515453.jpg"
+      },
+      {
+        "name": "16, 36",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_3JB3aQDUz0173253821.jpg"
+      },
+      {
+        "name": "18, 38",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_kRW5hVEz58319839750.jpg"
+      },
+      {
+        "name": "19, 39",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_ddOAPYx46D42469383.jpg"
+      },
+      {
+        "name": "40",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_6p3LazZRFn380159770.jpg"
       },
       {
-        "name": "32",
+        "name": "42",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_W6gBO0tPwe1574970961.jpg"
       },
       {
-        "name": "34",
+        "name": "44",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_4HCHihfeXG9090305.jpg"
       },
       {
-        "name": "36",
+        "name": "46",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_0b4jLeEkbz1355379836.jpg"
       },
       {
-        "name": "38",
+        "name": "48",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_nI4zIw0AMT127370279.jpg"
       },
       {
-        "name": "39",
+        "name": "49",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_suwk2eWsYj230270209.jpg"
       }
     ],
     "uvMaps": [
       {
-        "name": "30",
+        "name": "10, 30",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_kxwgS0gBSy11465594.png"
+      },
+      {
+        "name": "12, 32",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_o81SvRi5IC1657032283.png"
+      },
+      {
+        "name": "14, 34",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_kDVZ7TjdxY2048872040.png"
+      },
+      {
+        "name": "16, 36",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_axNISSnKPY787965692.png"
+      },
+      {
+        "name": "18, 38",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_JdA4EE7El048148841.png"
+      },
+      {
+        "name": "19, 39",
+        "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_MsyDYdV8Sg974985675.png"
+      },
+      {
+        "name": "40",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_GimmHy7XvK2126922776.png"
       },
       {
-        "name": "32",
+        "name": "42",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_iK0Mb6DXMG685467222.png"
       },
       {
-        "name": "34",
+        "name": "44",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_jLCsGyad4c1874801123.png"
       },
       {
-        "name": "36",
+        "name": "46",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_njRwqDg6Mg1886272094.png"
       },
       {
-        "name": "38",
+        "name": "48",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_BdgnfwDaH21415555836.png"
       },
       {
-        "name": "39",
+        "name": "49",
         "url": "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_oRZqyCxWwk448544951.png"
       }
     ],
