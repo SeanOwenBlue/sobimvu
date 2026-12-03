@@ -5225,5 +5225,27 @@
     "usageRestrictions": [],
     "googleDriveLink": "",
     "mirrorLinks": []
+  },
+  {
+    "productId": 76723445,
+    "productName": "ß | Shame B DRV",
+    "productType": "Mesh",
+    "derivable": true,
+    "useBackups": false,
+    "productImage": "",
+    "productSet": "",
+    "otherImages": [],
+    "mainContent": "",
+    "textures": [
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_8B7MzMyvdm225184546.jpg"
+    ],
+    "uvMaps": [
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_zKUiqsOSry813292988.png"
+    ],
+    "otherMaps": [],
+    "additionalContent": "",
+    "usageRestrictions": [],
+    "googleDriveLink": "",
+    "mirrorLinks": []
   }
 ]
