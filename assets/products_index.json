@@ -5247,5 +5247,31 @@
     "usageRestrictions": [],
     "googleDriveLink": "",
     "mirrorLinks": []
+  },
+  {
+    "productId": 76750310,
+    "productName": "ß | Loose A Anim Lade",
+    "productType": "Mesh",
+    "derivable": true,
+    "useBackups": false,
+    "productImage": "",
+    "productSet": "",
+    "otherImages": [],
+    "mainContent": "",
+    "textures": [
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_cUUUeoz4TZ1217609681.jpg",
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_zjsdu4mrt3325369210.jpg",
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_mB3XWqGPEY470131223.jpg"
+    ],
+    "uvMaps": [
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_wLCemgqPsI1053709871.png",
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_nV6m661v0X1988571290.png",
+      "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_87fNgUn3sz214810146.png"
+    ],
+    "otherMaps": [],
+    "additionalContent": "",
+    "usageRestrictions": [],
+    "googleDriveLink": "",
+    "mirrorLinks": []
   }
 ]
