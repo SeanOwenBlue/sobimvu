@@ -148,10 +148,9 @@
   }
 
   // ===========================================================
-  // PRODUCT PAGE CONTENT
+  // SHARED HELPERS: current product + access-pass (AP) filtering
   // ===========================================================
-  function renderProductPage() {
-    // 1. EXTRACT PRODUCT ID FROM URL
+  function getCurrentProductId() {
     let productId = null;
     try {
       const topUrl = new URL(window.parent.location.href);
@@ -165,6 +164,26 @@
       const match = window.location.href.match(/[?&]products_id=(\d+)/);
       productId = match ? match[1] : null;
     }
+    return productId ? String(productId).trim() : null;
+  }
+
+  // A product is an access pass only when isAccessPass is explicitly true (missing = false)
+  function isAP(product) {
+    return !!product && product.isAccessPass === true;
+  }
+
+  // Keeps an ID unless it belongs to an AP product and the viewer's page isn't an AP page.
+  // IDs that aren't in any index file are kept (can't be classified).
+  function visibleToViewer(id, productMap, viewerHasAP) {
+    return viewerHasAP || !isAP(productMap.get(String(id).trim()));
+  }
+
+  // ===========================================================
+  // PRODUCT PAGE CONTENT
+  // ===========================================================
+  function renderProductPage() {
+    // 1. EXTRACT PRODUCT ID FROM URL
+    const productId = getCurrentProductId();
 
     // 2. LOCATE TARGET CONTAINERS
     const mainContentContainer = document.getElementById('dynamic-main-content');
@@ -173,7 +192,7 @@
     if (!mainContentContainer && !addContentContainer) return;
     if (!productId) return;
 
-    const cleanProductId = productId.trim();
+    const cleanProductId = productId;
 
     // 3. LOAD PRODUCTS (all products_index* files) + SETS
     Promise.all([
@@ -182,6 +201,9 @@
     ]).then(([productMap, sets]) => {
       const product = productMap.get(cleanProductId);
       if (!product) return;
+
+      // AP content is only shown on pages whose own product is an access pass
+      const viewerHasAP = isAP(product);
 
       // 4. RENDER MAIN CONTENT
       if (mainContentContainer) {
@@ -193,9 +215,7 @@
         if (product.mainContent) {
           mainHtml += `<div class="main-content-text">${product.mainContent}</div>`;
         }
-        mainHtml += generateImageScrollBox("Textures", product.textures);
-        mainHtml += generateImageScrollBox("UV Maps", product.uvMaps);
-        mainHtml += generateImageScrollBox("Other Maps", product.otherMaps);
+        mainHtml += renderMapSections(product, productMap, viewerHasAP);
 
         mainContentContainer.innerHTML = mainHtml;
         enhanceCarousels();
@@ -226,6 +246,8 @@
         } else if (Array.isArray(product.relatedItems)) {
           relatedIds = product.relatedItems;
         }
+
+        relatedIds = relatedIds.filter(id => visibleToViewer(id, productMap, viewerHasAP));
 
         if (relatedIds.length > 0) {
           addHtml += `<h3>Related Items</h3><div class="related-items-container">`;
@@ -287,24 +309,108 @@
     }).filter(item => item && item.url);
   }
 
-  // Helper: horizontal image galleries (Textures, UV Maps, Other Maps) with optional captions
-  function generateImageScrollBox(title, images) {
-    const list = normalizeImages(images);
-    if (list.length === 0) return "";
-
+  // Builds just the scrollbox (no heading) for an already-normalized image list
+  function buildImageBox(list) {
     const itemsHtml = list.map(({ url, name }) => `
       <div style="width: 256px;" class="item-box">
-        <img src="${escapeHtml(url)}" alt="${escapeHtml(name || title)}" style="width: 256px; height: 256px;" class="img-item"/>
+        <img src="${escapeHtml(url)}" alt="${escapeHtml(name || 'Map')}" style="width: 256px; height: 256px;" class="img-item"/>
         ${name ? `<div class="item-label">${escapeHtml(name)}</div>` : ""}
       </div>
     `).join("");
 
     return `
-      <h2>${title}</h2>
       <div class="img-scroll-box">
         ${itemsHtml}
       </div>
     `;
+  }
+
+  // Heading + scrollbox for one list of images (kept for simple use)
+  function generateImageScrollBox(title, images) {
+    const list = normalizeImages(images);
+    if (list.length === 0) return "";
+    return `<h2>${title}</h2>` + buildImageBox(list);
+  }
+
+  // ---------- Appending maps from other products ----------
+  // Field on a product:  "includeMapsFrom"
+  //   ["122223", "122224"]                                  -> maps merged into this product's own boxes (before them)
+  //   [{ "product": "122223", "name": "Base Top" }, ...]    -> maps shown in their own box under a "Base Top" title
+  //   { "122223": "Base Top" }                              -> dictionary form of the above
+  // Entries can be mixed. Order of the list = order shown. Included maps always come BEFORE the product's own.
+  const INCLUDE_MAPS_FIELD = "includeMapsFrom";
+  const MAP_CATEGORIES = [
+    { key: "textures", title: "Textures" },
+    { key: "uvMaps", title: "UV Maps" },
+    { key: "otherMaps", title: "Other Maps" }
+  ];
+
+  function normalizeIncludes(input) {
+    if (!input) return [];
+
+    if (!Array.isArray(input) && typeof input === "object") {
+      return Object.entries(input).map(([id, name]) => ({ id: String(id).trim(), name: name ? String(name).trim() : "" }));
+    }
+    if (!Array.isArray(input)) return [];
+
+    return input.map(entry => {
+      if (typeof entry === "string" || typeof entry === "number") {
+        return { id: String(entry).trim(), name: "" };
+      }
+      if (entry && typeof entry === "object" && entry.product !== undefined) {
+        return { id: String(entry.product).trim(), name: entry.name ? String(entry.name).trim() : "" };
+      }
+      return null;
+    }).filter(inc => inc && inc.id);
+  }
+
+  function dedupeByUrl(list) {
+    const seen = new Set();
+    return list.filter(item => (seen.has(item.url) ? false : seen.add(item.url)));
+  }
+
+  function renderMapSections(product, productMap, viewerHasAP) {
+    const includes = normalizeIncludes(product[INCLUDE_MAPS_FIELD])
+      .filter(inc => inc.id !== String(product.productId))       // never include itself
+      .map(inc => ({ ...inc, source: productMap.get(inc.id) }))
+      .filter(inc => {
+        if (!inc.source) { console.warn("includeMapsFrom: product not found:", inc.id); return false; }
+        return visibleToViewer(inc.id, productMap, viewerHasAP);   // AP sources hidden on non-AP pages
+      });
+
+    let html = "";
+
+    MAP_CATEGORIES.forEach(({ key, title }) => {
+      const own = normalizeImages(product[key]);
+      const merged = [];   // untitled includes: merged in front of the product's own maps
+      const groups = [];   // titled includes: each gets its own titled box
+
+      includes.forEach(inc => {
+        const images = normalizeImages(inc.source[key]);
+        if (images.length === 0) return;
+        if (inc.name) groups.push({ name: inc.name, images });
+        else merged.push(...images);
+      });
+
+      const mainImages = dedupeByUrl([...merged, ...own]);
+      if (groups.length === 0 && mainImages.length === 0) return;
+
+      html += `<h2>${title}</h2>`;
+
+      groups.forEach(group => {
+        html += `<h3 class="map-group-title">${escapeHtml(group.name)}</h3>` + buildImageBox(dedupeByUrl(group.images));
+      });
+
+      if (mainImages.length > 0) {
+        // Label the product's own maps only when titled groups sit above them
+        if (groups.length > 0) {
+          html += `<h3 class="map-group-title">${escapeHtml(product.productName || "This product")}</h3>`;
+        }
+        html += buildImageBox(mainImages);
+      }
+    });
+
+    return html;
   }
 
   // ===========================================================
@@ -349,6 +455,9 @@
       loadProducts()
     ]).then(([devkits, productMap]) => {
       if (!Array.isArray(devkits) || devkits.length === 0) return;
+
+      // AP items only appear when the page being viewed is itself an AP product
+      const viewerHasAP = isAP(productMap.get(getCurrentProductId()));
 
       ensureFontAwesome();
 
@@ -408,7 +517,8 @@
         const list = mode === '3d'
           ? (devkit.devkit3dItems || devkit.devkit3DItems)
           : devkit.devkit2dItems;
-        return Array.isArray(list) ? list : [];
+        const arr = Array.isArray(list) ? list : [];
+        return arr.filter(id => visibleToViewer(id, productMap, viewerHasAP));
       }
 
       function renderItems() {
