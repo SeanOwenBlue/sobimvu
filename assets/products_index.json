@@ -5664,12 +5664,7 @@
       "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_kguGqKOBaY333985607.png"
     ],
     "otherMaps": [],
-    "includeMapsFrom": [
-      {
-        "product": "76618056",
-        "name": "Skintight + Tattoo"
-      }
-    ],
+    "includeMapsFrom": [],
     "additionalContent": "",
     "usageRestrictions": [],
     "googleDriveLink": "",
@@ -5839,7 +5834,12 @@
       "https://userimages-akm.imvu.com/userdata/20/54/29/25/userpics/Snap_87fNgUn3sz214810146.png"
     ],
     "otherMaps": [],
-    "includeMapsFrom": [],
+    "includeMapsFrom": [
+      {
+        "product": "76618056",
+        "name": "Skintight + Tattoo"
+      }
+    ],
     "additionalContent": "",
     "usageRestrictions": [],
     "googleDriveLink": "",
