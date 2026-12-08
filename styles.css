@@ -532,8 +532,47 @@ a:hover {
 }
 
 /* =========================================================
-   GROUP TITLES ABOVE APPENDED MAPS
+   APPENDED MAPS: groups inside ONE scrollbox, titled with a brace
    ========================================================= */
+.map-group {
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+}
+
+/* extra breathing room between groups (on top of the box's own gap) */
+.map-group+.map-group {
+	margin-left: 20px;
+}
+
+.map-group-header {
+	min-height: 40px;
+	/* same height for every group so the images line up */
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	margin-bottom: 8px;
+}
+
 .map-group-title {
-	margin: 25px 0 0 0;
+	font-size: 13px;
+	font-weight: bold;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	line-height: 1.2;
+	margin-bottom: 4px;
+	word-break: break-word;
+}
+
+/* the "brace": a bracket line that spans exactly the width of the group's images */
+.map-group-brace {
+	height: 10px;
+	border: 2px solid #ffffff;
+	border-bottom: none;
+	border-radius: 8px 8px 0 0;
+}
+
+.map-group-items {
+	display: flex;
+	gap: 15px;
 }

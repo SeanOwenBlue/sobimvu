@@ -309,18 +309,43 @@
     }).filter(item => item && item.url);
   }
 
-  // Builds just the scrollbox (no heading) for an already-normalized image list
-  function buildImageBox(list) {
-    const itemsHtml = list.map(({ url, name }) => `
+  // One image tile (+ optional caption)
+  function buildImageItem({ url, name }) {
+    return `
       <div style="width: 256px;" class="item-box">
         <img src="${escapeHtml(url)}" alt="${escapeHtml(name || 'Map')}" style="width: 256px; height: 256px;" class="img-item"/>
         ${name ? `<div class="item-label">${escapeHtml(name)}</div>` : ""}
       </div>
+    `;
+  }
+
+  // Flat scrollbox (no heading) for an already-normalized image list
+  function buildImageBox(list) {
+    return `
+      <div class="img-scroll-box">
+        ${list.map(buildImageItem).join("")}
+      </div>
+    `;
+  }
+
+  // ONE scrollbox that contains several groups side by side.
+  // A group with a title gets the title + a brace drawn over just its images;
+  // untitled groups get an empty header so every row of images lines up.
+  function buildGroupedImageBox(groups) {
+    const groupsHtml = groups.map(g => `
+      <div class="map-group">
+        <div class="map-group-header">
+          ${g.title ? `<span class="map-group-title">${escapeHtml(g.title)}</span><div class="map-group-brace"></div>` : ""}
+        </div>
+        <div class="map-group-items">
+          ${g.images.map(buildImageItem).join("")}
+        </div>
+      </div>
     `).join("");
 
     return `
-      <div class="img-scroll-box">
-        ${itemsHtml}
+      <div class="img-scroll-box has-map-groups">
+        ${groupsHtml}
       </div>
     `;
   }
@@ -382,32 +407,38 @@
 
     MAP_CATEGORIES.forEach(({ key, title }) => {
       const own = normalizeImages(product[key]);
-      const merged = [];   // untitled includes: merged in front of the product's own maps
-      const groups = [];   // titled includes: each gets its own titled box
+
+      // Build groups in the exact order of the includeMapsFrom list
+      const groups = [];            // { title, images }
+      let hasTitledGroup = false;
 
       includes.forEach(inc => {
         const images = normalizeImages(inc.source[key]);
         if (images.length === 0) return;
-        if (inc.name) groups.push({ name: inc.name, images });
-        else merged.push(...images);
-      });
 
-      const mainImages = dedupeByUrl([...merged, ...own]);
-      if (groups.length === 0 && mainImages.length === 0) return;
-
-      html += `<h2>${title}</h2>`;
-
-      groups.forEach(group => {
-        html += `<h3 class="map-group-title">${escapeHtml(group.name)}</h3>` + buildImageBox(dedupeByUrl(group.images));
-      });
-
-      if (mainImages.length > 0) {
-        // Label the product's own maps only when titled groups sit above them
-        if (groups.length > 0) {
-          html += `<h3 class="map-group-title">${escapeHtml(product.productName || "This product")}</h3>`;
+        if (inc.name) {
+          groups.push({ title: inc.name, images });
+          hasTitledGroup = true;
+        } else {
+          const last = groups[groups.length - 1];
+          if (last && !last.title) last.images.push(...images);    // consecutive untitled entries = one run
+          else groups.push({ title: "", images: [...images] });
         }
-        html += buildImageBox(mainImages);
+      });
+
+      // No titled groups: everything is one flat row, included maps first, then the product's own
+      if (!hasTitledGroup) {
+        const flat = dedupeByUrl([...groups.flatMap(g => g.images), ...own]);
+        if (flat.length === 0) return;
+        html += `<h2>${title}</h2>` + buildImageBox(flat);
+        return;
       }
+
+      // Titled groups present: the product's own maps become the last group, labelled with its name
+      if (own.length > 0) groups.push({ title: product.productName || "This product", images: own });
+      groups.forEach(g => { g.images = dedupeByUrl(g.images); });
+
+      html += `<h2>${title}</h2>` + buildGroupedImageBox(groups);
     });
 
     return html;
